@@ -293,13 +293,11 @@ function renderCountryBlockHtml(cName, rawItems, isEuVirtual = false) {
         }
       }
 
-      const originFlagHtml = isEuVirtual
-        ? `<span class="emoji-flag text-base shrink-0">${getCountryMeta(item.country).flag}</span>`
-        : "";
-
-      const euItemFlagHtml = !isEuVirtual && isEuCurrencyItem(item)
-        ? `<span class="emoji-flag text-sm mr-1">${EU_VIRTUAL_FLAG}</span>`
-        : "";
+      const itemFlagHtml = isEuVirtual
+        ? `<span class="emoji-flag text-base mr-1">${getCountryMeta(item.country).flag}</span>`
+        : isEuCurrencyItem(item)
+          ? `<span class="emoji-flag text-base mr-1">${EU_VIRTUAL_FLAG}</span>`
+          : "";
 
       const originCountryBadgeHtml = isEuVirtual
         ? `<span class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 truncate max-w-[90px]">${item.country}</span>`
@@ -320,11 +318,10 @@ function renderCountryBlockHtml(cName, rawItems, isEuVirtual = false) {
             <span class="w-[44px] text-center shrink-0 text-[11px] font-semibold py-0.5 rounded ${isCoin ? 'bg-amber-100/80 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300' : 'bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300'}">
               ${isCoin ? 'מטבע' : 'שטר'}
             </span>
-            ${originFlagHtml}
             <div class="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
               <span class="font-bold">${formattedValue}</span> ${item.currency}
               ${qty > 1 ? `<span class="mr-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">×${qty}</span>` : ""}
-              ${euItemFlagHtml}
+              ${itemFlagHtml}
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">

@@ -113,13 +113,11 @@
     <!-- VIEW 1: COLLECTION -->
     <section id="view-collection" class="space-y-3.5">
       <!-- Search Bar -->
-      <div id="collection-search-bar" class="sticky z-20 bg-white dark:bg-slate-950 py-1.5 -my-1.5" style="top: var(--app-header-height, 105px);">
-        <div class="relative">
+      <div class="relative">
           <svg class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
           <input type="search" id="search-input" autocomplete="one-time-code" enterkeyhint="search" oninput="renderCollection()" placeholder="חיפוש מדינה, מטבע, ערך, שנה או מיקום..." class="w-full pr-10 pl-9 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-900 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-950 outline-none transition" />
           <button type="button" id="clear-search-btn" onclick="clearSearch()" title="נקה חיפוש" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs flex items-center justify-center hover:bg-slate-300 transition">✕</button>
         </div>
-      </div>
 
       <!-- Type Filter Pills -->
       <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-900">

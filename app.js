@@ -293,27 +293,6 @@ function init() {
     saveCollection();
   }
 
-  const updateHeaderHeightVar = () => {
-    const headerEl = document.getElementById("app-header");
-    if (headerEl) {
-      document.documentElement.style.setProperty("--app-header-height", `${headerEl.offsetHeight}px`);
-    }
-  };
-  updateHeaderHeightVar();
-  window.addEventListener("resize", updateHeaderHeightVar);
-
-  const collectionContainerEl = document.getElementById("collection-container");
-  if (collectionContainerEl) {
-    collectionContainerEl.style.overflowAnchor = "none";
-  }
-
-  document.addEventListener("touchmove", (e) => {
-    const searchInput = document.getElementById("search-input");
-    if (searchInput && document.activeElement === searchInput && e.target !== searchInput) {
-      searchInput.blur();
-    }
-  }, { passive: true });
-
   updateFilterDropdowns();
   renderCollection();
 

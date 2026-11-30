@@ -483,8 +483,7 @@ function scrollToCountryBlock(countryName) {
     if (!targetBlock) return;
 
     const headerHeight = document.getElementById("app-header")?.offsetHeight || 105;
-    const searchBarHeight = document.getElementById("collection-search-bar")?.offsetHeight || 0;
-    const targetTop = targetBlock.getBoundingClientRect().top + window.scrollY - headerHeight - searchBarHeight - 10;
+    const targetTop = targetBlock.getBoundingClientRect().top + window.scrollY - headerHeight - 10;
     window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
 
     const headerBar = targetBlock.querySelector("[data-country-header]");

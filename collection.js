@@ -297,6 +297,10 @@ function renderCountryBlockHtml(cName, rawItems, isEuVirtual = false) {
         ? `<span class="emoji-flag text-base shrink-0">${getCountryMeta(item.country).flag}</span>`
         : "";
 
+      const euItemFlagHtml = !isEuVirtual && isEuCurrencyItem(item)
+        ? `<span class="emoji-flag text-sm mr-1">${EU_VIRTUAL_FLAG}</span>`
+        : "";
+
       const originCountryBadgeHtml = isEuVirtual
         ? `<span class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 truncate max-w-[90px]">${item.country}</span>`
         : "";
@@ -320,6 +324,7 @@ function renderCountryBlockHtml(cName, rawItems, isEuVirtual = false) {
             <div class="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
               <span class="font-bold">${formattedValue}</span> ${item.currency}
               ${qty > 1 ? `<span class="mr-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">×${qty}</span>` : ""}
+              ${euItemFlagHtml}
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">

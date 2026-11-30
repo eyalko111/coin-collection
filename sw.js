@@ -1,4 +1,4 @@
-const CACHE_NAME = "world-coins-pwa-v41";
+const CACHE_NAME = "world-coins-pwa-v42";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",

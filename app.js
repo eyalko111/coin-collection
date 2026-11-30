@@ -293,6 +293,15 @@ function init() {
     saveCollection();
   }
 
+  const updateHeaderHeightVar = () => {
+    const headerEl = document.getElementById("app-header");
+    if (headerEl) {
+      document.documentElement.style.setProperty("--app-header-height", `${headerEl.offsetHeight}px`);
+    }
+  };
+  updateHeaderHeightVar();
+  window.addEventListener("resize", updateHeaderHeightVar);
+
   updateFilterDropdowns();
   renderCollection();
 

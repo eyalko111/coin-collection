@@ -590,31 +590,40 @@ function renderMicrostatesDrawer() {
   const container = document.getElementById("map-microstates-box");
   if (!container) return;
 
-  const sortedMicrostates = [...MICROSTATES_LIST].sort((a, b) => hebrewCollator.compare(a, b));
-  const ownedMicroCount = sortedMicrostates.filter(name => getCountryCollectionStats(name).totalQty > 0).length;
+  const ownedMicrostates = [...MICROSTATES_LIST]
+    .filter(name => getCountryCollectionStats(name).totalQty > 0)
+    .sort((a, b) => hebrewCollator.compare(a, b));
 
-  const listHtml = isMicrostatesOpen ? `
+  const ownedMicroCount = ownedMicrostates.length;
+  const hasAnyOwned = ownedMicroCount > 0;
+
+  let statusTextHtml = "";
+  if (isMicrostatesOpen) {
+    statusTextHtml = hasAnyOwned
+      ? `<span class="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold">(${ownedMicroCount} באוסף)</span>`
+      : `<span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">(אין מדינות זעירות באוסף כרגע)</span>`;
+  }
+
+  const listHtml = isMicrostatesOpen && hasAnyOwned ? `
     <div class="px-3 pb-3 pt-2 border-t border-slate-200/70 dark:border-slate-800 flex flex-wrap gap-1.5">
-      ${sortedMicrostates.map(name => {
+      ${ownedMicrostates.map(name => {
         const meta = getCountryMeta(name);
         const stats = getCountryCollectionStats(name);
-        const hasItems = stats.totalQty > 0;
         const isSelected = selectedMapCountry === name;
 
-        let pillClass = "bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-200 border-slate-200/80 dark:border-slate-800 hover:border-indigo-400";
-        if (isSelected && hasItems) {
-          pillClass = "bg-indigo-600 text-white border-indigo-600 font-bold shadow-xs";
-        } else if (isSelected && !hasItems) {
-          pillClass = "bg-white dark:bg-slate-950 text-slate-900 dark:text-white border-2 border-amber-500 dark:border-amber-400 font-bold";
-        } else if (hasItems) {
-          pillClass = "bg-indigo-50/90 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200 border-indigo-200 dark:border-indigo-800 font-semibold";
-        }
+        const pillClass = isSelected
+          ? "bg-white dark:bg-slate-950 text-slate-900 dark:text-white border-2 border-amber-500 dark:border-amber-400 font-bold"
+          : "bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-200 border-slate-200/80 dark:border-slate-800 hover:border-indigo-400";
+
+        const clickHandler = isSelected
+          ? "clearMapSelection()"
+          : `selectMapCountry('${escapeJsStr(name)}')`;
 
         return `
-          <button type="button" onclick="selectMapCountry('${escapeJsStr(name)}')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs border transition ${pillClass}">
+          <button type="button" onclick="${clickHandler}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs border transition ${pillClass}">
             <span class="emoji-flag text-sm shrink-0">${meta.flag}</span>
             <span>${name}</span>
-            ${hasItems ? `<span class="text-[10px] px-1.5 py-0.2 rounded-full ${isSelected ? 'bg-white/20 text-white' : 'bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300'}">${formatDenomination(stats.totalQty)}</span>` : ""}
+            <span class="text-[10px] px-1.5 py-0.2 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300">${formatDenomination(stats.totalQty)}</span>
           </button>
         `;
       }).join("")}
@@ -626,9 +635,9 @@ function renderMicrostatesDrawer() {
       <button type="button" onclick="toggleMicrostatesDrawer()" class="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-right hover:bg-slate-200/50 dark:hover:bg-slate-800/60 transition">
         <div class="flex items-center gap-2">
           <span class="text-xs font-bold text-slate-800 dark:text-slate-100">מדינות זעירות</span>
-          ${isMicrostatesOpen && ownedMicroCount > 0 ? `<span class="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold">(${ownedMicroCount} באוסף)</span>` : ""}
+          ${statusTextHtml}
         </div>
-        <svg class="w-4 h-4 text-slate-500 dark:text-slate-400 transition-transform duration-200 ${isMicrostatesOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <svg class="w-4 h-4 text-slate-500 dark:text-slate-400 transition-transform duration-200 ${isMicrostatesOpen && hasAnyOwned ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
         </svg>
       </button>

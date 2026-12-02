@@ -102,7 +102,8 @@ function exportCollectionJSON() {
     value: Number(item.value),
     year: normalizeYear(item.year),
     quantity: Number(item.quantity) || 1,
-    location: normalizeLocation(item.location)
+    location: normalizeLocation(item.location),
+    notes: normalizeNotes(item.notes)
   }));
 
   const payload = {
@@ -134,7 +135,7 @@ function exportCollectionCSV() {
   }
 
   const sortedItems = getSortedCollectionForExport();
-  const headers = ["סוג", "מדינה", "יבשת", "מטבע", "ערך נקוב", "שנת הנפקה", "כמות", "מיקום"];
+  const headers = ["סוג", "מדינה", "יבשת", "מטבע", "ערך נקוב", "שנת הנפקה", "כמות", "מיקום", "הערות"];
 
   const rows = sortedItems.map(item => {
     const meta = getCountryMeta(item.country);
@@ -146,7 +147,8 @@ function exportCollectionCSV() {
       item.value,
       hasValidYear(item.year) ? item.year : "ללא שנה",
       Number(item.quantity) || 1,
-      normalizeLocation(item.location)
+      normalizeLocation(item.location),
+      normalizeNotes(item.notes)
     ].map(escapeCsvCell).join(",");
   });
 
@@ -170,7 +172,7 @@ function exportCollectionExcel() {
   }
 
   const sortedItems = getSortedCollectionForExport();
-  const headers = ["סוג", "מדינה", "יבשת", "מטבע", "ערך נקוב", "שנת הנפקה", "כמות", "מיקום"];
+  const headers = ["סוג", "מדינה", "יבשת", "מטבע", "ערך נקוב", "שנת הנפקה", "כמות", "מיקום", "הערות"];
 
   const tableRowsHtml = sortedItems.map(item => {
     const meta = getCountryMeta(item.country);
@@ -178,6 +180,7 @@ function exportCollectionExcel() {
     const yearLabel = hasValidYear(item.year) ? item.year : "ללא שנה";
     const qty = Number(item.quantity) || 1;
     const loc = normalizeLocation(item.location);
+    const notes = normalizeNotes(item.notes);
 
     return `
       <tr>
@@ -189,6 +192,7 @@ function exportCollectionExcel() {
         <td>${escapeXmlHtml(yearLabel)}</td>
         <td style="mso-number-format:'0';">${escapeXmlHtml(qty)}</td>
         <td>${escapeXmlHtml(loc)}</td>
+        <td>${escapeXmlHtml(notes)}</td>
       </tr>
     `;
   }).join("");
@@ -288,6 +292,7 @@ function normalizeImportedItem(raw, index = 0) {
   const year = rawYearStr === "" || rawYearStr === "ללא שנה" ? null : normalizeYear(rawYearStr);
   const quantity = Math.max(1, parseInt(raw.quantity, 10) || 1);
   const location = normalizeLocation(raw.location);
+  const notes = normalizeNotes(raw.notes);
 
   return {
     id: raw.id ? String(raw.id) : `${Date.now()}_${index}_${Math.random().toString(36).slice(2, 6)}`,
@@ -297,7 +302,8 @@ function normalizeImportedItem(raw, index = 0) {
     value,
     year,
     quantity,
-    location
+    location,
+    notes
   };
 }
 
@@ -385,7 +391,11 @@ function parseImportedCSV(text) {
     "כמות": "quantity",
     "quantity": "quantity",
     "מיקום": "location",
-    "location": "location"
+    "location": "location",
+    "הערות": "notes",
+    "הערה": "notes",
+    "notes": "notes",
+    "note": "notes"
   };
 
   const headers = rows[0].map(h => headerMap[h.trim().toLowerCase()] || null);
@@ -436,6 +446,9 @@ function confirmImportMerge() {
       existing.quantity = (Number(existing.quantity) || 1) + (Number(incoming.quantity) || 1);
       if (!normalizeLocation(existing.location) && normalizeLocation(incoming.location)) {
         existing.location = normalizeLocation(incoming.location);
+      }
+      if (!normalizeNotes(existing.notes) && normalizeNotes(incoming.notes)) {
+        existing.notes = normalizeNotes(incoming.notes);
       }
       mergedCount++;
     } else {
@@ -567,7 +580,11 @@ function confirmResetCollection() {
 }
 
 function restoreSampleCollection() {
-  collection = SAMPLE_DATA.map(item => ({ ...item, location: normalizeLocation(item.location) }));
+  collection = SAMPLE_DATA.map(item => ({
+    ...item,
+    location: normalizeLocation(item.location),
+    notes: normalizeNotes(item.notes)
+  }));
   pendingDoubleSafeAction = null;
   document.getElementById("reset-modal")?.classList.add("hidden");
   closeDataMenuModal();

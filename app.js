@@ -26,16 +26,16 @@ let originalEditingItem = null;
 let pendingEditAction = null;
 
 const SAMPLE_DATA = [
-  { id: "1", type: "coin", country: "ישראל", currency: "לירה ישראלית", value: 5, year: 1978, quantity: 1, location: "" },
-  { id: "2", type: "coin", country: "ישראל", currency: "אגורות (לירה)", value: 50, year: 1975, quantity: 2, location: "" },
-  { id: "3", type: "coin", country: "ישראל", currency: "שקל חדש", value: 5, year: 2015, quantity: 1, location: "" },
-  { id: "4", type: "coin", country: "ישראל", currency: "אגורות", value: 50, year: 1992, quantity: 3, location: "" },
-  { id: "5", type: "banknote", country: "ישראל", currency: "שקל חדש", value: 20, year: 2017, quantity: 1, location: "" },
-  { id: "6", type: "coin", country: "יפן", currency: "ין יפני", value: 500, year: 2019, quantity: 1, location: "" },
-  { id: "7", type: "coin", country: "יפן", currency: "ין יפני", value: 100, year: 2012, quantity: 2, location: "" },
-  { id: "8", type: "coin", country: "גרמניה", currency: "מארק גרמני", value: 2, year: 1988, quantity: 1, location: "" },
-  { id: "9", type: "coin", country: "גרמניה", currency: "אירו", value: 2, year: 2002, quantity: 1, location: "" },
-  { id: "10", type: "banknote", country: "ארה״ב", currency: "דולר אמריקאי", value: 1, year: 2013, quantity: 2, location: "" }
+  { id: "1", type: "coin", country: "ישראל", currency: "לירה ישראלית", value: 5, year: 1978, quantity: 1, location: "", notes: "" },
+  { id: "2", type: "coin", country: "ישראל", currency: "אגורות (לירה)", value: 50, year: 1975, quantity: 2, location: "", notes: "" },
+  { id: "3", type: "coin", country: "ישראל", currency: "שקל חדש", value: 5, year: 2015, quantity: 1, location: "", notes: "" },
+  { id: "4", type: "coin", country: "ישראל", currency: "אגורות", value: 50, year: 1992, quantity: 3, location: "", notes: "" },
+  { id: "5", type: "banknote", country: "ישראל", currency: "שקל חדש", value: 20, year: 2017, quantity: 1, location: "", notes: "" },
+  { id: "6", type: "coin", country: "יפן", currency: "ין יפני", value: 500, year: 2019, quantity: 1, location: "", notes: "" },
+  { id: "7", type: "coin", country: "יפן", currency: "ין יפני", value: 100, year: 2012, quantity: 2, location: "", notes: "" },
+  { id: "8", type: "coin", country: "גרמניה", currency: "מארק גרמני", value: 2, year: 1988, quantity: 1, location: "", notes: "" },
+  { id: "9", type: "coin", country: "גרמניה", currency: "אירו", value: 2, year: 2002, quantity: 1, location: "", notes: "" },
+  { id: "10", type: "banknote", country: "ארה״ב", currency: "דולר אמריקאי", value: 1, year: 2013, quantity: 2, location: "", notes: "" }
 ];
 
 // String Escaping & Formatting Helpers
@@ -91,6 +91,10 @@ function formatYearText(y) {
 
 function normalizeLocation(loc) {
   return String(loc || "").trim();
+}
+
+function normalizeNotes(notes) {
+  return String(notes || "").trim();
 }
 
 function formatQuantitySummary(coinsCount, notesCount) {
@@ -283,7 +287,11 @@ function init() {
     try {
       const parsed = JSON.parse(raw);
       collection = Array.isArray(parsed)
-        ? parsed.map(item => ({ ...item, location: normalizeLocation(item.location) }))
+        ? parsed.map(item => ({
+            ...item,
+            location: normalizeLocation(item.location),
+            notes: normalizeNotes(item.notes)
+          }))
         : [...SAMPLE_DATA];
     } catch (e) {
       collection = [...SAMPLE_DATA];

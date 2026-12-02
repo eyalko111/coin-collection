@@ -152,6 +152,7 @@ function openItemDetailsModal(itemId) {
   const isCoin = item.type === "coin";
   const qty = Number(item.quantity) || 1;
   const loc = normalizeLocation(item.location);
+  const notes = normalizeNotes(item.notes);
 
   const flagEl = document.getElementById("details-flag");
   if (flagEl) flagEl.textContent = meta.flag;
@@ -182,6 +183,14 @@ function openItemDetailsModal(itemId) {
   if (locEl) {
     locEl.textContent = loc || "ללא מיקום מוגדר";
     locEl.className = loc
+      ? "font-semibold text-slate-800 dark:text-slate-100 truncate text-left"
+      : "font-normal text-slate-400 dark:text-slate-500 truncate text-left";
+  }
+
+  const notesEl = document.getElementById("details-notes");
+  if (notesEl) {
+    notesEl.textContent = notes || "ללא הערות";
+    notesEl.className = notes
       ? "font-semibold text-slate-800 dark:text-slate-100 truncate text-left"
       : "font-normal text-slate-400 dark:text-slate-500 truncate text-left";
   }
@@ -230,6 +239,7 @@ function openItemModal(itemId = null, prefillCountry = "") {
   const valueInput = document.getElementById("form-value");
   const yearInput = document.getElementById("form-year");
   const qtyInput = document.getElementById("form-quantity");
+  const notesInput = document.getElementById("form-notes");
   const addActions = document.getElementById("form-add-actions");
   const editActions = document.getElementById("form-edit-actions");
 
@@ -251,6 +261,7 @@ function openItemModal(itemId = null, prefillCountry = "") {
     if (yearInput) yearInput.value = hasValidYear(item.year) ? item.year : "";
     if (qtyInput) qtyInput.value = Number(item.quantity) || 1;
     updateLocationOptions(normalizeLocation(item.location));
+    if (notesInput) notesInput.value = normalizeNotes(item.notes);
 
     if (addActions) addActions.classList.add("hidden");
     if (editActions) editActions.classList.remove("hidden");
@@ -270,6 +281,7 @@ function openItemModal(itemId = null, prefillCountry = "") {
     if (yearInput) yearInput.value = "";
     if (qtyInput) qtyInput.value = 1;
     updateLocationOptions("");
+    if (notesInput) notesInput.value = "";
 
     if (addActions) addActions.classList.remove("hidden");
     if (editActions) editActions.classList.add("hidden");
@@ -495,7 +507,8 @@ function hasItemBeenModified(orig, updated) {
     Number(orig.value) !== Number(updated.value) ||
     normalizeYear(orig.year) !== normalizeYear(updated.year) ||
     (Number(orig.quantity) || 1) !== (Number(updated.quantity) || 1) ||
-    normalizeLocation(orig.location) !== normalizeLocation(updated.location)
+    normalizeLocation(orig.location) !== normalizeLocation(updated.location) ||
+    normalizeNotes(orig.notes) !== normalizeNotes(updated.notes)
   );
 }
 
@@ -522,6 +535,8 @@ function buildValidatedCandidateFromForm() {
     ? normalizeLocation(customLocEl.value)
     : normalizeLocation(document.getElementById("form-location")?.value);
 
+  const parsedNotes = normalizeNotes(document.getElementById("form-notes")?.value);
+
   if (!rawCountry) {
     showToast("יש לבחור או להזין מדינה");
     return null;
@@ -547,7 +562,8 @@ function buildValidatedCandidateFromForm() {
     value: parsedValue,
     year: parsedYear,
     quantity: parsedQty,
-    location: parsedLoc
+    location: parsedLoc,
+    notes: parsedNotes
   };
 }
 
@@ -782,6 +798,9 @@ function confirmDuplicateMerge() {
     target.quantity = (Number(target.quantity) || 1) + (Number(newItem.quantity) || 1);
     if (!normalizeLocation(target.location) && normalizeLocation(newItem.location)) {
       target.location = normalizeLocation(newItem.location);
+    }
+    if (!normalizeNotes(target.notes) && normalizeNotes(newItem.notes)) {
+      target.notes = normalizeNotes(newItem.notes);
     }
   }
 
